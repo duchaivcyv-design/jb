@@ -434,6 +434,18 @@ static NSURL *LargerPictureURL(NSString *picture) {
 
 #pragma mark - Access token
 
+// 403 recovery: the access token held in memory may be stale (scopes, project, a server-side revoke). Drop it so the
+// next accessTokenWithCompletion: fetches a fresh one. The refresh token and the signed-in session are left alone —
+// that is what +forgetSession is for. Safe from any thread; the state itself only ever lives on the main thread.
++ (void)discardAccessToken {
+    void (^drop)(void) = ^{
+        gAccessToken = nil;
+        gAccessExpiry = nil;
+    };
+    if ([NSThread isMainThread]) drop();
+    else dispatch_async(dispatch_get_main_queue(), drop);
+}
+
 + (void)accessTokenWithCompletion:(void (^)(NSString *, NSError *))completion {
     if (![NSThread isMainThread]) {
         dispatch_async(dispatch_get_main_queue(), ^{ [self accessTokenWithCompletion:completion]; });
