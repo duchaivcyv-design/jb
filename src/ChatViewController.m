@@ -33,6 +33,7 @@
 #import "FontStyle.h"
 #import "Material.h"
 #import "GoogleAuth.h"
+#import "CMNative.h"
 #import <math.h>
 
 static const CGFloat kMaxInputHeight = 120;
